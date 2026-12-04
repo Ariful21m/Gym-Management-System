@@ -1,0 +1,67 @@
+{% extends "gym/base.html" %}{% load humanize %}
+{% block title %}Staff dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="section-title mb-0">Staff dashboard</h1>
+    <div class="d-flex gap-2">
+      <a class="btn btn-accent" href="{% url 'course_create' %}"><i class="bi bi-plus-lg"></i> Add class</a>
+      <a class="btn btn-outline-dark" href="{% url 'admin:index' %}">Django admin</a>
+    </div>
+  </div>
+
+  <div class="kpis mb-4">
+    <div class="kpi"><span>Members</span><b>{{ stats.members|intcomma }}</b></div>
+    <div class="kpi"><span>Active classes</span><b>{{ stats.classes }}</b></div>
+    <div class="kpi"><span>Enrolments</span><b>{{ stats.enrollments|intcomma }}</b></div>
+    <div class="kpi"><span>Seat occupancy</span><b>{{ stats.occupancy }}%</b></div>
+    <div class="kpi"><span>Full classes</span><b>{{ stats.full }}</b></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <h2 class="h5">Class capacity</h2>
+      <div class="card-table p-3">
+        {% for c in courses %}
+          <div class="cap-row {% if not c.is_active %}opacity-50{% endif %}">
+            <div class="d-flex justify-content-between gap-2 small">
+              <a href="{% url 'course_edit' c.id %}" class="fw-semibold text-reset">{{ c.name }}</a>
+              <span class="text-nowrap">{{ c.num_enrolled }} / {{ c.enrollment_limit }}</span>
+            </div>
+            <div class="progress"><div class="progress-bar {% if c.is_full %}bg-danger{% endif %}" style="width: {{ c.fill_percent }}%"></div></div>
+          </div>
+        {% empty %}<p class="text-secondary mb-0">No classes yet.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="h5 mb-0">Enrolments</h2>
+        <form method="get"><select class="form-select form-select-sm" name="course" onchange="this.form.submit()" aria-label="Filter by class">
+          <option value="">All classes</option>
+          {% for c in courses %}<option value="{{ c.id }}" {% if course_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select></form>
+      </div>
+      <div class="table-responsive card-table mt-2">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Member</th><th>Class</th><th class="text-end">Joined</th><th></th></tr></thead>
+          <tbody>
+          {% for e in enrollments %}
+            <tr>
+              <td>{{ e.user.get_full_name|default:e.user.username }}<div class="small text-secondary">{{ e.user.email }}</div></td>
+              <td>{{ e.course.name }}</td>
+              <td class="text-end text-nowrap">{{ e.enrolled_at|date:"M j, Y" }}</td>
+              <td class="text-end">
+                <form method="post" action="{% url 'remove_enrollment' e.id %}" onsubmit="return confirm('Remove {{ e.user.username|escapejs }} from {{ e.course.name|escapejs }}?')">{% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger" aria-label="Remove"><i class="bi bi-x-lg"></i></button></form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-secondary">No enrolments yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

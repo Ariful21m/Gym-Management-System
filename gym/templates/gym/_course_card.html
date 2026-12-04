@@ -1,0 +1,40 @@
+{% load humanize %}<article class="class-card h-100">
+  <div class="class-media cat-{{ c.category }}">
+    {% if c.image %}<img src="{{ c.image.url }}" alt="{{ c.name }}">{% else %}
+      <i class="bi {% if c.category == 'cardio' %}bi-heart-pulse{% elif c.category == 'mind_body' %}bi-flower1{% elif c.category == 'combat' %}bi-shield-fill{% elif c.category == 'hiit' %}bi-stopwatch{% else %}bi-trophy{% endif %}"></i>
+    {% endif %}
+    <span class="chip">{{ c.get_category_display }}</span>
+  </div>
+  <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <h3 class="h5 mb-0">{{ c.name }}</h3>
+      <span class="badge text-bg-light border">{{ c.get_level_display }}</span>
+    </div>
+    <p class="text-secondary small mb-1">{{ c.description|truncatechars:120 }}</p>
+    <ul class="meta list-unstyled small mb-1">
+      {% if c.trainer %}<li><i class="bi bi-person-badge"></i> {{ c.trainer }}</li>{% endif %}
+      {% if c.schedule %}<li><i class="bi bi-calendar-week"></i> {{ c.schedule }}</li>{% endif %}
+      <li><i class="bi bi-clock"></i> {{ c.duration_minutes }} min{% if c.monthly_fee %} · ৳{{ c.monthly_fee|intcomma }}/month{% else %} · Included in membership{% endif %}</li>
+    </ul>
+    <div class="cap">
+      <div class="d-flex justify-content-between small"><span>{{ c.enrolled_count }} / {{ c.enrollment_limit }} enrolled</span>
+        <strong class="{% if c.is_full %}text-danger{% elif c.seats_left <= 3 %}text-warning-emphasis{% endif %}">{% if c.is_full %}Full{% else %}{{ c.seats_left }} seat{{ c.seats_left|pluralize }} left{% endif %}</strong></div>
+      <div class="progress" role="progressbar" aria-valuenow="{{ c.fill_percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar {% if c.is_full %}bg-danger{% endif %}" style="width: {{ c.fill_percent }}%"></div></div>
+    </div>
+    {% if show_actions %}
+      <div class="mt-auto pt-2">
+        {% if c.id in enrolled_ids %}
+          <form method="post" action="{% url 'unenroll_course' c.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn btn-outline-secondary w-100"><i class="bi bi-check2-circle"></i> Enrolled · Leave class</button></form>
+        {% elif c.is_full %}
+          <button class="btn btn-secondary w-100" disabled>Class full</button>
+        {% elif my_count >= max_classes %}
+          <button class="btn btn-secondary w-100" disabled title="Leave a class to join another">Limit of {{ max_classes }} reached</button>
+        {% else %}
+          <form method="post" action="{% url 'enroll_course' c.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn btn-accent w-100">Enroll</button></form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</article>

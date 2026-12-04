@@ -1,0 +1,55 @@
+{% extends "gym/base.html" %}{% load humanize %}
+{% block title %}Train smarter{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <h1 class="display-title">Train harder.<br>Book smarter.</h1>
+        <p class="lead text-white-50 mt-3">Browse classes, see live seat availability and enrol in seconds. Staff manage classes, capacity and members from one dashboard.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if user.is_authenticated %}
+            <a class="btn btn-accent btn-lg" href="{% url 'course_list' %}">Browse classes</a>
+          {% else %}
+            <a class="btn btn-accent btn-lg" href="{% url 'register' %}">Become a member</a>
+            <a class="btn btn-outline-light btn-lg" href="{% url 'login' %}">Log in</a>
+          {% endif %}
+        </div>
+        <div class="demo-box mt-4 small">
+          <strong>Try the demo:</strong> member <code>demo</code> / <code>Demo@2026</code> · staff <code>admin</code> / <code>Admin@2026</code>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="stat-grid">
+          <div class="stat"><b>{{ stats.classes }}</b><span>active classes</span></div>
+          <div class="stat"><b>{{ stats.members|intcomma }}</b><span>members</span></div>
+          <div class="stat"><b>{{ stats.enrollments|intcomma }}</b><span>enrolments</span></div>
+          <div class="stat accent"><b>24/7</b><span>online booking</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+    <h2 class="section-title mb-0">This week's classes</h2>
+    <a href="{% url 'course_list' %}" class="link-accent">See all classes <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="row g-4">
+    {% for c in courses %}
+      <div class="col-sm-6 col-lg-4">{% include "gym/_course_card.html" with show_actions=False %}</div>
+    {% empty %}
+      <p class="text-secondary">No classes yet. Staff can add them from the dashboard.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container pb-4">
+  <div class="row g-4 features">
+    <div class="col-md-4"><i class="bi bi-people"></i><h3 class="h5">Capacity control</h3><p>Every class has a seat limit. Members see seats left in real time and can't overbook.</p></div>
+    <div class="col-md-4"><i class="bi bi-shield-check"></i><h3 class="h5">Fair booking rules</h3><p>Each member can hold up to three classes at once, enforced safely inside a database transaction.</p></div>
+    <div class="col-md-4"><i class="bi bi-speedometer2"></i><h3 class="h5">Staff dashboard</h3><p>Occupancy, full classes and every enrolment in one place, with add, edit and remove actions.</p></div>
+  </div>
+</section>
+{% endblock %}

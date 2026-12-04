@@ -1,0 +1,34 @@
+{% extends "gym/base.html" %}
+{% block title %}My classes{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="section-title mb-1">My classes</h1>
+  <p class="text-secondary">{{ enrollments|length }} of {{ max_classes }} class slots used.</p>
+  <div class="slots mb-4">
+    {% for used in slots %}<span class="slot{% if used %} on{% endif %}"></span>{% endfor %}
+  </div>
+  {% if enrollments %}
+    <div class="table-responsive card-table">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Class</th><th>Trainer</th><th>Schedule</th><th class="text-end">Joined</th><th></th></tr></thead>
+        <tbody>
+        {% for e in enrollments %}
+          <tr>
+            <td><strong>{{ e.course.name }}</strong><div class="small text-secondary">{{ e.course.get_category_display }} · {{ e.course.get_level_display }}</div></td>
+            <td>{{ e.course.trainer|default:"—" }}</td>
+            <td>{{ e.course.schedule|default:"—" }}</td>
+            <td class="text-end text-nowrap">{{ e.enrolled_at|date:"M j, Y" }}</td>
+            <td class="text-end">
+              <form method="post" action="{% url 'unenroll_course' e.course.id %}">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger">Leave</button></form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">You haven't joined any classes yet. <a href="{% url 'course_list' %}">Browse classes</a></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "gym/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center"><div class="col-lg-8">
+    <a href="{% url 'admin_dashboard' %}" class="small">&larr; Back to dashboard</a>
+    <h1 class="section-title mt-2">{{ title }}</h1>
+    <div class="auth-card">
+      <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+        {% include "gym/_form_fields.html" %}
+        <button class="btn btn-accent btn-lg">Save class</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

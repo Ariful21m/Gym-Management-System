@@ -1,0 +1,27 @@
+{% extends "gym/base.html" %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+      <h1 class="section-title mb-1">Classes</h1>
+      <p class="text-secondary mb-0">You're in <strong>{{ my_count }}</strong> of a maximum {{ max_classes }} classes.</p>
+    </div>
+    <form class="d-flex flex-wrap gap-2" method="get" role="search">
+      <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search class or trainer" aria-label="Search">
+      <select class="form-select" name="category" aria-label="Category" onchange="this.form.submit()">
+        <option value="">All categories</option>
+        {% for value, label in categories %}<option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-dark">Search</button>
+    </form>
+  </div>
+  <div class="row g-4">
+    {% for c in courses %}
+      <div class="col-sm-6 col-lg-4">{% include "gym/_course_card.html" with show_actions=True %}</div>
+    {% empty %}
+      <div class="col-12"><div class="empty">No classes match your search. <a href="{% url 'course_list' %}">Clear filters</a></div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
